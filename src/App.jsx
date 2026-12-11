@@ -1,8 +1,9 @@
 import { useChat } from './hooks/useChat.js';
 import ChatWindow from './components/ChatWindow.jsx';
 import Composer from './components/Composer.jsx';
+import AdminPanel from './components/AdminPanel.jsx';
 
-export default function App() {
+function ChatApp() {
   const { messages, isStreaming, error, send, stop } = useChat();
 
   return (
@@ -14,4 +15,8 @@ export default function App() {
       <Composer onSend={send} onStop={stop} isStreaming={isStreaming} />
     </div>
   );
+}
+
+export default function App() {
+  return window.location.hash === '#admin' ? <AdminPanel /> : <ChatApp />;
 }
