@@ -10,7 +10,22 @@ function TypingDots() {
   );
 }
 
-export default function Message({ role, content, pending }) {
+function Sources({ sources }) {
+  return (
+    <details className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
+      <summary className="cursor-pointer select-none">খুঁজে পাওয়া তথ্য ({sources.length})</summary>
+      <ul className="mt-1 space-y-1">
+        {sources.map((s) => (
+          <li key={s.n}>
+            <span className="font-medium">[{s.n}]</span> {s.snippet}…
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+export default function Message({ role, content, pending, sources }) {
   const isUser = role === 'user';
 
   return (
@@ -27,9 +42,12 @@ export default function Message({ role, content, pending }) {
         ) : isUser ? (
           <p className="whitespace-pre-wrap">{content}</p>
         ) : (
-          <div className="md-body">
-            <ReactMarkdown>{content}</ReactMarkdown>
-          </div>
+          <>
+            <div className="md-body">
+              <ReactMarkdown>{content}</ReactMarkdown>
+            </div>
+            {sources?.length > 0 && <Sources sources={sources} />}
+          </>
         )}
       </div>
     </div>

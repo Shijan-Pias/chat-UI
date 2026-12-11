@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { streamChat } from '../lib/streamChat.js';
 
+
 let nextId = 1;
 const makeId = () => nextId++;
 
@@ -40,6 +41,10 @@ export function useChat() {
               m.map((msg) =>
                 msg.id === assistantId ? { ...msg, content: msg.content + piece } : msg
               )
+            ),
+                      onSources: (sources) =>
+            setMessages((m) =>
+              m.map((msg) => (msg.id === assistantId ? { ...msg, sources } : msg))
             ),
         });
         if (sessionId) {
