@@ -32,7 +32,7 @@ export function useChat() {
       abortRef.current = controller;
 
       try {
-        const { sessionId } = await streamChat({
+        const { sessionId ,cited } = await streamChat({
           message: clean,
           sessionId: sessionRef.current,
           signal: controller.signal,
@@ -47,6 +47,11 @@ export function useChat() {
               m.map((msg) => (msg.id === assistantId ? { ...msg, sources } : msg))
             ),
         });
+        if (cited) {
+          setMessages((m) =>
+            m.map((msg) => (msg.id === assistantId ? { ...msg, cited } : msg))
+          );
+        }
         if (sessionId) {
           sessionRef.current = sessionId;
           localStorage.setItem('sessionId', sessionId);

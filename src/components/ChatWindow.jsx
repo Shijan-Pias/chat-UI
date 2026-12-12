@@ -21,7 +21,7 @@ export default function ChatWindow({ messages, error }) {
     <div ref={containerRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-3 py-4">
       <div className="mx-auto flex max-w-2xl flex-col gap-3">
         {messages.map((m) => (
-          <Message key={m.id} role={m.role} content={m.content} pending={m.pending} sources={m.sources} />
+          <Message key={m.id} role={m.role} content={m.content} pending={m.pending} sources={m.sources} cited={m.cited} />
         ))}
 
         {error && (

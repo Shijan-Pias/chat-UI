@@ -21,6 +21,7 @@ export async function streamChat({ message, sessionId, signal, onDelta,onSources
   const decoder = new TextDecoder();
   let buffer = '';
   let newSessionId = sessionId;
+    let cited = null;
 
   while (true) {
     const { value, done } = await reader.read();
@@ -34,11 +35,12 @@ export async function streamChat({ message, sessionId, signal, onDelta,onSources
       if (!ev.startsWith('data:')) continue;
       const data = JSON.parse(ev.slice(5).trim());
       if (data.delta) onDelta(data.delta);
-            if (data.sources && onSources) onSources(data.sources);
+      if (data.sources && onSources) onSources(data.sources);
       if (data.sessionId) newSessionId = data.sessionId;
+      if (data.done) cited = data.cited ?? [];
       if (data.error) throw new Error(data.error);
     }
   }
 
-  return { sessionId: newSessionId };
+   return { sessionId: newSessionId, cited };
 }
