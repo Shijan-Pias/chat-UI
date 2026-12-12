@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 const CITE_RE = /\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g;
+const TOOL_LABELS = { find_products: 'পণ্যের তালিকা' };
 
 function linkCitations(text, maxN) {
   return text.replace(CITE_RE, (_, group) =>
@@ -21,6 +22,31 @@ function TypingDots() {
       <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.15s]" />
       <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
     </span>
+  );
+}
+
+function Pending({ tools }) {
+  return (
+    <div className="flex items-center gap-2">
+      <TypingDots />
+      {tools?.length > 0 && <span className="text-xs text-slate-500">তথ্য খুঁজে দেখছি...</span>}
+    </div>
+  );
+}
+
+function ToolNotes({ tools }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+      {tools.map((t, i) => (
+        <span
+          key={i}
+          className={`rounded-full px-2 py-0.5 ${t.ok ? 'bg-slate-100 text-slate-600' : 'bg-red-50 text-red-700'}`}
+        >
+          {t.ok ? '✓' : '✕'} {TOOL_LABELS[t.name] ?? t.name}{' '}
+          {t.ok ? 'থেকে তথ্য নেওয়া হয়েছে' : 'খুঁজতে সমস্যা হয়েছে'}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -52,7 +78,7 @@ function SourceList({ sources, cited, activeN, onPick }) {
 
       {Array.isArray(cited) && cited.length === 0 && (
         <p className="rounded-md bg-amber-50 px-2 py-1 text-amber-800">
-          উত্তরে কোনো উৎস-চিহ্ন নেই, তাই কোন অংশ থেকে নেওয়া তা নিশ্চিত নয়।
+          উত্তরে কোনো নথির উৎস-চিহ্ন নেই। নথি-সংক্রান্ত তথ্য হলে কোন অংশ থেকে নেওয়া তা নিশ্চিত নয়।
         </p>
       )}
 
@@ -68,7 +94,7 @@ function SourceList({ sources, cited, activeN, onPick }) {
   );
 }
 
-export default function Message({ role, content, pending, sources, cited }) {
+export default function Message({ role, content, pending, sources, cited, tools }) {
   const isUser = role === 'user';
   const [activeN, setActiveN] = useState(null);
 
@@ -106,7 +132,7 @@ export default function Message({ role, content, pending, sources, cited }) {
         }`}
       >
         {pending && !content ? (
-          <TypingDots />
+          <Pending tools={tools} />
         ) : isUser ? (
           <p className="whitespace-pre-wrap">{content}</p>
         ) : (
@@ -114,6 +140,7 @@ export default function Message({ role, content, pending, sources, cited }) {
             <div className="md-body">
               <ReactMarkdown components={components}>{linkCitations(content, maxN)}</ReactMarkdown>
             </div>
+            {tools?.length > 0 && <ToolNotes tools={tools} />}
             {maxN > 0 && (
               <SourceList sources={sources} cited={cited} activeN={activeN} onPick={setActiveN} />
             )}

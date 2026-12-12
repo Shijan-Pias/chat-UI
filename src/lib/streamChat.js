@@ -1,4 +1,4 @@
-export async function streamChat({ message, sessionId, signal, onDelta,onSources }) {
+export async function streamChat({ message, sessionId, signal, onDelta,onSources,onTool }) {
   const res = await fetch('/chat/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -36,6 +36,7 @@ export async function streamChat({ message, sessionId, signal, onDelta,onSources
       const data = JSON.parse(ev.slice(5).trim());
       if (data.delta) onDelta(data.delta);
       if (data.sources && onSources) onSources(data.sources);
+      if (data.tool && onTool) onTool(data.tool);
       if (data.sessionId) newSessionId = data.sessionId;
       if (data.done) cited = data.cited ?? [];
       if (data.error) throw new Error(data.error);

@@ -46,7 +46,15 @@ export function useChat() {
             setMessages((m) =>
               m.map((msg) => (msg.id === assistantId ? { ...msg, sources } : msg))
             ),
+            
+          onTool: (tool) =>
+            setMessages((m) =>
+              m.map((msg) =>
+                msg.id === assistantId ? { ...msg, tools: [...(msg.tools ?? []), tool] } : msg
+              )
+            ),
         });
+        
         if (cited) {
           setMessages((m) =>
             m.map((msg) => (msg.id === assistantId ? { ...msg, cited } : msg))
